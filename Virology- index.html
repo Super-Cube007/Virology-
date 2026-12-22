@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ViroStore</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#eef1f5;color:#111}
+header{background:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center;position:sticky;top:0;z-index:5}
+header b{font-size:20px}
+#q{flex:1;padding:10px 14px;border:0;border-radius:20px;background:#e9edf2;font-size:15px}
+.banner{margin:12px;padding:24px;border-radius:12px;background:#0b2545;color:#fff}
+.banner h1{color:#2ec4b6;margin:0 0 8px;font-size:24px}
+.banner button{background:#2ec4b6;border:0;border-radius:16px;padding:8px 16px;font-weight:bold;cursor:pointer}
+h2{margin:16px 12px 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding:0 12px}
+.card{background:#fff;border-radius:10px;overflow:hidden;cursor:pointer;box-shadow:0 1px 4px #0002}
+.card:hover{outline:2px solid #2ec4b6}
+.art{height:90px;display:flex;align-items:center;justify-content:center;position:relative}
+.tag{position:absolute;right:4px;bottom:4px;font-size:11px;color:#fff;padding:2px 6px;border-radius:4px;background:#0008}
+.card div.t{padding:8px 10px;font-weight:bold;font-size:14px}
+.card small{display:block;font-weight:normal;color:#555}
+#panel{position:fixed;top:0;right:-100%;width:min(420px,100%);height:100%;background:#fff;box-shadow:-4px 0 12px #0004;transition:right .3s;z-index:10;overflow:auto;padding:16px}
+#panel.open{right:0}
+#panel button.x{float:right;border:0;background:#eee;border-radius:50%;width:32px;height:32px;cursor:pointer}
+.tabs{display:flex;gap:6px;margin:12px 0}
+.tabs button{flex:1;padding:8px;border:0;border-radius:8px;background:#e9edf2;cursor:pointer}
+.tabs button.on{background:#2ec4b6;font-weight:bold}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:12px}
+.info div{background:#fff;border-radius:10px;padding:12px;font-size:14px}
+</style>
+</head>
+<body>
+<header><b>ViroStore</b><input id="q" placeholder="Search viruses..."></header>
+<div class="banner"><h1>EXPLORE THE MICROSCOPIC WORLD</h1><p>Discover the diverse forms, structures, and impact of viruses.</p><button onclick="document.getElementById('list').scrollIntoView({behavior:'smooth'})">BROWSE ALL VIRUSES</button></div>
+<h2 id="list">Featured Virus Specimens</h2>
+<div class="grid" id="grid"></div>
+<h2>Specializations</h2>
+<div class="info"><div><b>Target Cells</b><br>Each virus infects only certain cell types.</div><div><b>Host Range</b><br>Some infect humans, some only bacteria or animals.</div><div><b>Replication</b><br>Viruses copy themselves using the host cell.</div></div>
+<h2>Abilities</h2>
+<div class="info"><div><b>Infection</b><br>Entering a host cell.</div><div><b>Transmission</b><br>Spreading between hosts.</div><div><b>Evasion</b><br>Escaping the immune system.</div></div>
+<h2>Evolution</h2>
+<div class="info"><div>Viral Origins</div><div>Zoonosis</div><div>Genetic Drift</div><div>Adaptation</div></div>
+<div id="panel"></div>
+<script>
+// To add a new virus, add one more item here.
+const viruses=[
+{name:'Bacteriophage T4',tag:'Complex structure',color:'#1b6ca8',
+ overview:'A virus that infects the bacterium E. coli. It has a head holding double stranded DNA and a tail with legs that attach to the bacterium. It does not infect humans.',
+ vaccines:'No vaccine, because it does not infect humans. Phages are used in research, and phage therapy is being studied against bacterial infections.',
+ history:'Studied from the 1940s by Max Delbruck and the phage group. T4 helped found molecular biology.'},
+{name:'Influenza virus',tag:'Enveloped RNA',color:'#d4a017',
+ overview:'An enveloped RNA virus that causes the flu. It spreads through the air and changes often, so the flu vaccine is updated every year.',
+ vaccines:'Yearly flu vaccines are made by companies such as Sanofi, GSK and Seqirus.',
+ history:'Influenza virus was first isolated from humans in 1933. The 1918 flu pandemic was one of the deadliest in history.'},
+{name:'Coronavirus (SARS-CoV-2)',tag:'Spike proteins',color:'#c0392b',
+ overview:'An enveloped RNA virus with spike proteins that bind the ACE2 receptor on human cells. It causes COVID-19.',
+ vaccines:'Pfizer-BioNTech and Moderna (mRNA), Oxford-AstraZeneca (Covishield in India), and Covaxin by Bharat Biotech.',
+ history:'First identified in Wuhan in December 2019. WHO declared a pandemic in March 2020.'},
+{name:'Adenovirus',tag:'Icosahedral capsid',color:'#2e86de',
+ overview:'A DNA virus with a 20 sided protein shell. It causes colds, eye infections and stomach illness.',
+ vaccines:'A vaccine for adenovirus types 4 and 7 is used for the US military. Adenoviruses are also used as vectors in some other vaccines.',
+ history:'First found in 1953 in human adenoid tissue, which gave it its name.'},
+{name:'HIV',tag:'Retrovirus',color:'#8e44ad',
+ overview:'A retrovirus that attacks CD4 immune cells. It turns its RNA into DNA inside the cell. Untreated, it can lead to AIDS.',
+ vaccines:'There is no approved vaccine yet. Antiretroviral drugs control the virus very well.',
+ history:'Identified in 1983 by the team of Luc Montagnier and Francoise Barre-Sinoussi. The AIDS epidemic was first reported in 1981.'},
+{name:'Ebola virus',tag:'Filamentous shape',color:'#27ae60',
+ overview:'A long thread shaped RNA virus that causes severe bleeding fever. It spreads through contact with body fluids.',
+ vaccines:'Ervebo, made by Merck, is approved. Zabdeno and Mvabea by Johnson and Johnson are also used.',
+ history:'First recognized in 1976 in Sudan and in what is now the Democratic Republic of the Congo. The largest outbreak was in West Africa from 2014 to 2016.'}
+];
+const grid=document.getElementById('grid'),panel=document.getElementById('panel'),q=document.getElementById('q');
+function draw(){
+ const t=q.value.toLowerCase();
+ grid.innerHTML='';
+ viruses.forEach((v,i)=>{
+  if(!v.name.toLowerCase().includes(t))return;
+  const c=document.createElement('div');c.className='card';
+  c.innerHTML='<div class="art" style="background:'+v.color+'"><svg width="60" height="60"><circle cx="30" cy="30" r="18" fill="#fff8"/><circle cx="30" cy="30" r="8" fill="#fff"/></svg><span class="tag">'+v.tag+'</span></div><div class="t">'+v.name+'<small>'+v.tag+'</small></div>';
+  c.onclick=()=>show(i,'overview');
+  grid.appendChild(c);
+ });
+}
+function show(i,tab){
+ const v=viruses[i];
+ const tabs=[['overview','Overview'],['vaccines','Vaccines'],['history','History']];
+ panel.innerHTML='<button class="x" onclick="panel.classList.remove(\'open\')">X</button><h2 style="margin:0">'+v.name+'</h2><div class="tabs">'+tabs.map(t=>'<button class="'+(t[0]==tab?'on':'')+'" onclick="show('+i+',\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div><p>'+v[tab]+'</p>';
+ panel.classList.add('open');
+}
+q.oninput=draw;
+draw();
+</script>
+</body>
+</html>
